@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>StayEase - Group Stay Booking</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background:#FFF3E9;
+            margin: 0;
+            padding: 25px;
+            color: #6D4C41;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background:#F4A261;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ccc;
+        }
+
+        h1 {
+            text-align: centre;
+            color: #6D4C41
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            color:#6D4C41;
+            margin-top: 25px;
+        }
+
+        p {
+            color: #795548;
+        }
+
+        .box {
+            background: #fffcf8;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .box:hover {
+            border-color:#F4A261;
+            background: #FBE1CF;
+        }
+
+        /* Radio button alignment */
+
+        .box label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .box input[type="radio"] {
+            width: auto;
+            margin: 0;
+            accent-color: #6D4C41;
+        }
+
+        input:not([type="radio"]) {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0 15px;
+            border: 1px solid #E8CDBA;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #6D4C41;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #8D6E63;
+        }
+
+        .reset {
+            background: #F4A261;
+            color:#6D4C41
+        }
+
+        #result {
+            background: #FBE1CF;
+            padding: 18px;
+            border-radius: 10px;
+            line-height: 2;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>StayEase</h1>
+
+        <p>Group Stay Booking System</p>
+        <p>Book rooms for families, teams and events.</p>
+
+        <hr>
+
+        <!-- Room Selection -->
+
+        <h2>1. Choose Room Type</h2>
+
+        <div class="box">
+            <label>
+                <input type="radio" name="room"
+                    value="80" data-capacity="2" checked>
+                Standard Room - $80/night
+            </label>
+
+            <p>2 Guests | Queen Bed</p>
+        </div>
+
+        <div class="box">
+            <label>
+                <input type="radio" name="room"
+                    value="130" data-capacity="4">
+                Family Room - $130/night
+            </label>
+
+            <p>4 Guests | 2 Double Beds</p>
+        </div>
+
+        <div class="box">
+            <label>
+                <input type="radio" name="room"
+                    value="210" data-capacity="5">
+                Suite - $210/night
+            </label>
+
+            <p>5 Guests | Living Area</p>
+        </div>
+
+        <!-- Date and Guest Details -->
+
+        <h2>2. Dates and Guests</h2>
+
+        <label>Check-in Date</label>
+        <input type="date" id="checkin">
+
+        <label>Check-out Date</label>
+        <input type="date" id="checkout">
+
+        <label>Number of Rooms</label>
+        <input type="number" id="rooms"
+            value="1" min="1">
+
+        <label>Total Guests</label>
+        <input type="number" id="guests"
+            value="2" min="1">
+
+        <!-- Customer Details -->
+
+        <h2>3. Guest Details</h2>
+
+        <label>Full Name</label>
+        <input type="text" id="name"
+            placeholder="Enter your name">
+
+        <label>Email Address</label>
+        <input type="email" id="email"
+            placeholder="Enter your email">
+
+        <label>Phone Number</label>
+        <input type="tel" id="phone"
+            placeholder="Enter phone number">
+
+        <!-- Buttons -->
+
+        <button onclick="book()">
+            Confirm Booking
+        </button>
+
+        <button class="reset" onclick="resetForm()">
+            Reset Booking
+        </button>
+
+        <!-- Booking Result -->
+
+        <h2 id="result"></h2>
+
+    </div>
+
+    <script>
+
+        function book() {
+
+            let room = document.querySelector(
+                'input[name="room"]:checked'
+            );
+
+            let price = Number(room.value);
+            let capacity = Number(room.dataset.capacity);
+
+            let rooms = Number(
+                document.getElementById("rooms").value
+            );
+
+            let guests = Number(
+                document.getElementById("guests").value
+            );
+
+            let start = document.getElementById("checkin").value;
+            let end = document.getElementById("checkout").value;
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+
+            // Validate customer details
+
+            if (!name || !email || !phone ||
+                !start || !end || rooms < 1 || guests < 1) {
+
+                alert("Please fill all details!");
+                return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert("Enter a valid email address!");
+                return;
+            }
+
+            if (!/^[0-9+\-\s]{7,15}$/.test(phone)) {
+                alert("Enter a valid phone number!");
+                return;
+            }
+
+            // Calculate number of nights
+
+            let days = (
+                new Date(end + "T00:00:00") -
+                new Date(start + "T00:00:00")
+            ) / 86400000;
+
+            if (days <= 0) {
+                alert("Check-out must be after check-in!");
+                return;
+            }
+
+            // Check room capacity
+
+            if (guests > rooms * capacity) {
+                alert("Selected rooms cannot accommodate all guests!");
+                return;
+            }
+
+            // Calculate total price
+
+            let total = price * rooms * days;
+            let discount = 0;
+
+            if (rooms >= 10) {
+                discount = 15;
+            }
+            else if (rooms >= 5) {
+                discount = 10;
+            }
+
+            let finalAmount = total - (total * discount / 100);
+
+            // Generate booking ID
+
+            let bookingID = "SE" +
+                Math.floor(Math.random() * 90000 + 10000);
+
+            // Display booking result
+
+            let result = document.getElementById("result");
+
+            result.style.display = "block";
+
+            result.innerHTML =
+                "Booking Confirmed!<br><br>" +
+                "Booking ID: " + bookingID +
+                "<br>Customer: " + name +
+                "<br>Email: " + nameSafe(email) +
+                "<br>Rooms: " + rooms +
+                "<br>Guests: " + guests +
+                "<br>Nights: " + days +
+                "<br>Discount: " + discount + "%" +
+                "<br>Original Price: $" + total.toFixed(2) +
+                "<br><b>Final Amount: $" +
+                finalAmount.toFixed(2) + "</b>";
+        }
+
+        // Display safe email text
+
+        function nameSafe(value) {
+
+            return value.replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;");
+        }
+
+        // Reset booking
+
+        function resetForm() {
+            location.reload();
+        }
+
+    </script>
+
+</body>
+</html>
